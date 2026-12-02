@@ -1,0 +1,34 @@
+///|
+test "CSV handles escaped quoted labels, UTF-8 BOM, CRLF and a missing trailing newline" {
+  let table = parse_csv(
+    "\u{FEFF}Area,\"A,\"\"quoted\"\"\",B,Total\r\n\"North\nZone\",1.0,1.0,2.1\r\nTotal,1.0,1.0,2.1",
+  )
+  assert_eq(table.column_names[0], "A,\"quoted\"")
+  assert_eq(table.row_names[0], "North\nZone")
+  assert_eq(table.cells[0][0], "1.0")
+  assert_eq(table.row_totals[0], "2.1")
+  assert_eq(table.column_totals[1], "1.0")
+  assert_true(table.grand_total is Some("2.1"))
+}
+
+///|
+test "CSV accepts Chinese total labels and an empty grand total" {
+  let table = parse_csv("地区,甲,合计\n华东,0,0\n合计,0,\n")
+  assert_eq(table.row_names[0], "华东")
+  assert_true(table.grand_total is None)
+}
+
+///|
+test "CSV rejects truncated records, invalid quoting and missing totals" {
+  for
+    content in [
+      "Area,A,Total\nNorth,1\nTotal,1,", "Area,A,Total\n\"North,1,1\nTotal,1,", "Area,A,Total\n\"North\"x,1,1\nTotal,1,",
+      "Area,A,Total\nNor\"th,1,1\nTotal,1,", "Area,A,Total\nNorth,1,1\nSouth,1,1",
+    ] {
+    try parse_csv(content) catch {
+      InvalidInput(_) => ()
+    } noraise {
+      _ => fail("accepted malformed CSV")
+    }
+  }
+}

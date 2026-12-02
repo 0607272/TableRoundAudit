@@ -1,0 +1,47 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "tableroundaudit/tableroundaudit"
+
+// Values
+pub fn audit(Table, raw_scale~ : Int, display_scale~ : Int) -> AuditResult raise AuditError
+
+pub fn parse_csv(String) -> Table raise AuditError
+
+pub fn rounding_bounds(String, raw_scale~ : Int, display_scale~ : Int) -> Bounds raise AuditError
+
+// Errors
+pub suberror AuditError {
+  InvalidInput(String)
+}
+
+// Types and methods
+pub(all) enum AuditResult {
+  Feasible(Array[Array[Int64]])
+  Conflict(Cut)
+}
+
+pub(all) struct Bounds {
+  lower : Int64
+  upper : Int64
+}
+
+pub(all) struct Cut {
+  rows : Array[String]
+  columns : Array[String]
+  includes_source : Bool
+  includes_sink : Bool
+  required_inflow : Int64
+  available_outflow : Int64
+}
+
+pub(all) struct Table {
+  row_names : Array[String]
+  column_names : Array[String]
+  cells : Array[Array[String]]
+  row_totals : Array[String]
+  column_totals : Array[String]
+  grand_total : String?
+}
+
+// Type aliases
+
+// Traits

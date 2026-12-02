@@ -1,0 +1,9 @@
+import {
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "tableroundaudit/tableroundaudit" @roundaudit,
+}
+
+supported_targets = "js"
+
+pkgtype(kind: "executable")

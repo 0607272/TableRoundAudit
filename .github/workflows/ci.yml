@@ -1,0 +1,45 @@
+name: CI
+
+on: [push, pull_request]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install MoonBit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+      - name: Check, build, and test
+        run: |
+          moon version --all
+          moon fmt --check
+          moon check --target all --deny-warn
+          moon build --target js --deny-warn
+          moon test --target js --deny-warn
+          moon test --target wasm-gc --deny-warn
+      - name: Verify example results
+        run: |
+          moon run --target js cmd/audit -- examples/feasible.csv --raw-scale 2 --display-scale 1 > feasible.json
+          code=0
+          moon run --target js cmd/audit -- examples/conflict.csv --raw-scale 2 --display-scale 1 > conflict.json || code=$?
+          test "$code" -eq 1
+          code=0
+          moon run --target js cmd/audit -- examples/feasible.csv --raw-scale 1 --display-scale 2 > invalid.json || code=$?
+          test "$code" -eq 2
+          node --input-type=module -e '
+            import assert from "node:assert/strict";
+            import { readFileSync } from "node:fs";
+            const read = path => JSON.parse(readFileSync(path, "utf8"));
+            const feasible = read("feasible.json");
+            const conflict = read("conflict.json");
+            assert.equal(feasible.status, "feasible");
+            assert.equal(feasible.witness.length, 2);
+            assert.equal(conflict.status, "conflict");
+            assert.equal(conflict.cut.gap, "0.02");
+            assert.equal(read("invalid.json").status, "invalid_input");
+          '
