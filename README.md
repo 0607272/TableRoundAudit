@@ -19,11 +19,17 @@ moon run --target js cmd/audit -- examples/conflict.csv --raw-scale 2 --display-
 | 1 | `conflict` | 约束相互冲突，见 `cut` |
 | 2 | `invalid_input` | 文件、格式、精度或数值无效，见 `message` |
 
+也可用带总计的中文预算表演示标准输入。参数 `-` 表示从管道读取 CSV。
+
+```sh
+cat examples/zh-budget.csv | moon run --target js cmd/audit -- - --raw-scale 2 --display-scale 1
+```
+
 报告中的原始值和数值缺口采用十进制字符串，便于精确传输。冲突报告的 `rows`、`columns` 标出冲突证明所用的行列集合，`includes_source`、`includes_sink` 标出该集合是否包含行合计的起点和列合计的终点。跨入集合的数值下界之和为 `required_inflow`，跨出集合的数值上界之和为 `available_outflow`。正的 `gap` 表示该集合无法满足流量守恒。单凭这些约束可以发现冲突，具体哪个原始记录需要更正由发布者复核。
 
 ## CSV 输入
 
-- UTF-8 CSV 支持引号、引号转义和带引号的跨行标签。第一行为列标签，第一列为行标签，最后一行和最后一列分别使用 `Total` 或 `合计`。右下角可填写总计，空字段表示省略总计。
+- UTF-8 CSV 支持引号、引号转义、带引号的跨行标签和空行。第一行为列标签，第一列为行标签，最后一行和最后一列分别使用 `Total`（大小写均可）或 `合计`。右下角可填写总计，空字段表示省略总计。
 - 单张表支持 1 到 64 个数据行及 1 到 64 个数据列，CLI 接收至多 1 MiB 的输入文件。数值使用非负十进制小数，原始精度与显示精度范围为 `0 <= display_scale <= raw_scale <= 9`。数值换算到原始精度后，显示值最多为 10,000,000,000,000 个整数单位。
 - `--raw-scale` 是原始数值可用的小数位数，`--display-scale` 是表格展示的小数位数。每个分项和每个合计使用同一规则独立舍入，正中间时向上取整。
 
