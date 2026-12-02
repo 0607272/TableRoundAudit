@@ -1,14 +1,15 @@
 ///|
-let usage : String = "Usage: moon run --target js cmd/audit -- FILE --raw-scale N --display-scale N"
+let usage : String = "Usage: moon run --target js cmd/audit -- FILE|- --raw-scale N --display-scale N"
 
 ///|
 extern "js" fn read_csv(path : String) -> FixedArray[String] =
   #| function(path) {
   #|   try {
   #|     const fs = process.getBuiltinModule("node:fs");
-  #|     const fd = fs.openSync(path, "r");
+  #|     const fromStdin = path === "-";
+  #|     const fd = fromStdin ? 0 : fs.openSync(path, "r");
   #|     try {
-  #|       if (!fs.fstatSync(fd).isFile()) return ["expected a regular CSV file", ""];
+  #|       if (!fromStdin && !fs.fstatSync(fd).isFile()) return ["expected a regular CSV file", ""];
   #|       const buffer = Buffer.alloc(1048577);
   #|       let length = 0;
   #|       while (length < buffer.length) {
@@ -19,7 +20,7 @@ extern "js" fn read_csv(path : String) -> FixedArray[String] =
   #|       if (length === buffer.length) return ["CSV exceeds 1 MiB", ""];
   #|       return ["", new TextDecoder("utf-8", { fatal: true }).decode(buffer.subarray(0, length))];
   #|     } finally {
-  #|       fs.closeSync(fd);
+  #|       if (!fromStdin) fs.closeSync(fd);
   #|     }
   #|   } catch (error) {
   #|     return [String(error.message), ""];
