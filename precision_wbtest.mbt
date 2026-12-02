@@ -35,3 +35,15 @@ test "invalid decimals, precision and numeric overflow are rejected" {
     _ => fail("accepted invalid scale")
   }
 }
+
+///|
+test "the largest accepted scaled decimal has an exact inverse interval" {
+  let bounds = rounding_bounds("10000", raw_scale=9, display_scale=0)
+  assert_eq(bounds.lower, 9_999_500_000_000L)
+  assert_eq(bounds.upper, 10_000_499_999_999L)
+  try rounding_bounds("10001", raw_scale=9, display_scale=0) catch {
+    InvalidInput(message) => assert_true(message.contains("magnitude"))
+  } noraise {
+    _ => fail("accepted a value beyond the scaled limit")
+  }
+}
