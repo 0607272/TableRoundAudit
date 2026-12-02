@@ -4,7 +4,7 @@ TableRoundAudit 检查一张统计表中的分项、行合计、列合计和可�
 
 ## 运行演示
 
-需要 MoonBit 编译器 0.10.14 或更新版本，以及 Node.js 22 或更新版本。在项目根目录执行以下命令。
+CI 使用 MoonBit 编译器 0.10.14+7d59c7ec9 和 Node.js 22。命令行需要 Node.js 22 或更新版本。在项目根目录执行以下命令。
 
 ```sh
 moon run --target js cmd/audit -- examples/feasible.csv --raw-scale 2 --display-scale 1
