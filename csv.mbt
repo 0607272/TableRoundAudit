@@ -52,6 +52,10 @@ fn csv_records(input : String) -> Array[Array[String]] raise AuditError {
             )
         }
       ',' | '\r' | '\n' => {
+        if ch != ',' && state is AtStart && record.is_empty() {
+          skip_lf = ch == '\r'
+          continue
+        }
         record.push(field.to_string())
         field.reset()
         state = AtStart

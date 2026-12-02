@@ -32,3 +32,9 @@ test "CSV rejects truncated records, invalid quoting and missing totals" {
     }
   }
 }
+
+///|
+test "CSV tolerates blank physical records from spreadsheet exports" {
+  let content = "\r\nArea,A,Total\r\n\r\nNorth,1,1\r\nTotal,1,\r\n\r\n"
+  assert_eq(parse_csv(content).row_names, ["North"])
+}
