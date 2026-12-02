@@ -37,7 +37,7 @@ cat examples/zh-budget.csv | moon run --target js cmd/audit -- - --raw-scale 2 -
 
 `parse_csv` 把 CSV 内容转换为 `Table`。也可直接构造 `Table`，调用 `audit(table, raw_scale=2, display_scale=1)`。库返回 `Feasible` 或 `Conflict`，输入无效时抛出 `AuditError`。可行解使用原始精度下的整数单位，例如原始精度为 2 时，`104` 表示 `1.04`。
 
-求解器把每个显示值转换为整数闭区间，并将分项、行合计、列合计和可选总计编码为带上下界的网络流。通过可行循环流和残量网络判定全表的一致性。小表测试使用独立穷举校验 81 种合计组合。
+求解器把每个显示值转换为整数闭区间，并将分项、行合计、列合计和可选总计编码为带上下界的网络流。小表测试用独立穷举校验了 209 种合计组合。[算法与冲突证明](docs/algorithm.md)
 
 ```sh
 moon fmt --check
