@@ -38,3 +38,9 @@ test "CSV tolerates blank physical records from spreadsheet exports" {
   let content = "\r\nArea,A,Total\r\n\r\nNorth,1,1\r\nTotal,1,\r\n\r\n"
   assert_eq(parse_csv(content).row_names, ["North"])
 }
+
+///|
+test "CSV recognizes capitalization variants of the total marker" {
+  let table = parse_csv("Region,A,TOTAL\nNorth,1,1\ntotal,1,")
+  assert_eq(table.row_totals, ["1"])
+}

@@ -93,7 +93,7 @@ fn csv_records(input : String) -> Array[Array[String]] raise AuditError {
 
 ///|
 fn is_total(label : String) -> Bool {
-  label == "Total" || label == "合计"
+  label.to_lower() == "total" || label == "合计"
 }
 
 ///|
