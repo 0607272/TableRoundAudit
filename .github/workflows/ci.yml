@@ -25,6 +25,7 @@ jobs:
       - name: Verify example results
         run: |
           moon run --target js cmd/audit -- examples/feasible.csv --raw-scale 2 --display-scale 1 > feasible.json
+          moon run --target js cmd/audit -- - --raw-scale 2 --display-scale 1 < examples/zh-budget.csv > budget.json
           code=0
           moon run --target js cmd/audit -- examples/conflict.csv --raw-scale 2 --display-scale 1 > conflict.json || code=$?
           test "$code" -eq 1
@@ -39,6 +40,9 @@ jobs:
             const conflict = read("conflict.json");
             assert.equal(feasible.status, "feasible");
             assert.equal(feasible.witness.length, 2);
+            const budget = read("budget.json");
+            assert.equal(budget.status, "feasible");
+            assert.deepEqual(budget.row_labels, ["华东", "华南"]);
             assert.equal(conflict.status, "conflict");
             assert.equal(conflict.cut.gap, "0.02");
             assert.equal(read("invalid.json").status, "invalid_input");
