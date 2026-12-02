@@ -103,3 +103,14 @@ test "the grand total constrains the same assignment as the other margins" {
   assert_true(audit(feasible, raw_scale=2, display_scale=1) is Feasible(_))
   assert_true(audit(impossible, raw_scale=2, display_scale=1) is Conflict(_))
 }
+
+///|
+test "library rejects column names duplicated after trimming" {
+  let base = example_table(["2.1", "2.0"], ["2.1", "2.0"])
+  let table = { ..base, column_names: ["A", " A "], }
+  try audit(table, raw_scale=2, display_scale=1) catch {
+    InvalidInput(message) => assert_true(message.contains("column"))
+  } noraise {
+    _ => fail("ambiguous column labels were accepted")
+  }
+}

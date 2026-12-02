@@ -31,10 +31,11 @@ let max_axis : Int = 64
 fn check_names(names : Array[String], axis : String) -> Unit raise AuditError {
   let seen : Set[String] = Set([])
   for name in names {
-    if name.trim().length() == 0 || seen.contains(name) {
+    let normalized = name.trim().to_owned()
+    if normalized.is_empty() || seen.contains(normalized) {
       raise InvalidInput("\{axis} labels must be nonempty and unique: \{name}")
     }
-    seen.add(name)
+    seen.add(normalized)
   }
 }
 
