@@ -110,7 +110,10 @@ pub fn parse_csv(input : String) -> Table raise AuditError {
   }
   for index in 1..<records.length() {
     if records[index].length() != width {
-      raise InvalidInput("CSV record \{index + 1} must contain \{width} fields")
+      let actual = records[index].length()
+      raise InvalidInput(
+        "CSV record \{index + 1}: expected \{width} fields, found \{actual}",
+      )
     }
   }
   let last_column = width - 1

@@ -44,3 +44,16 @@ test "CSV recognizes capitalization variants of the total marker" {
   let table = parse_csv("Region,A,TOTAL\nNorth,1,1\ntotal,1,")
   assert_eq(table.row_totals, ["1"])
 }
+
+///|
+test "ragged CSV reports the observed and expected field counts" {
+  try parse_csv("Region,A,B,Total\nNorth,1,2\nTotal,1,2,") catch {
+    InvalidInput(message) => {
+      assert_true(message.contains("record 2"))
+      assert_true(message.contains("found 3"))
+      assert_true(message.contains("expected 4"))
+    }
+  } noraise {
+    _ => fail("accepted truncated record")
+  }
+}
